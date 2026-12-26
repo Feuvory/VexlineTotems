@@ -1,0 +1,20 @@
+name: CraftTotems
+version: '${project.version}'
+main: dev.vexline.crafttotems.CraftTotemsPlugin
+api-version: '1.21'
+authors: [Vexline, Feuvory]
+description: Seasonal Craft Totems with archetypes, resonance, tiers and Blood Frost.
+softdepend: [PlaceholderAPI, SeasonsPlus, WorldGuard]
+commands:
+  totem:
+    description: Open the Craft Totem menu or manage totems.
+    usage: /totem [givebook|give|shard|bloodfrost|reload]
+    aliases: [crafttotem, ct]
+    permission: crafttotems.use
+permissions:
+  crafttotems.use:
+    description: Allows using /totem and Craft Totems mechanics.
+    default: true
+  crafttotems.admin:
+    description: Allows administrative Craft Totems commands.
+    default: op
