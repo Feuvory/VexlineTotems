@@ -1,2 +1,5 @@
 # VexlineTotems
-CraftTotems — сезонные тотемы ремесла для Purpur / Paper 1.21.4+ (Java 21, Maven)
+
+CraftTotems — сезонные тотемы ремесла для Purpur 26.1.2 / Paper 1.21.4+ (Java 21, Maven).
+
+Полное описание и исходники плагина публикуются в этом репозитории.
