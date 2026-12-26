@@ -52,6 +52,10 @@ public final class CooldownManager {
         ultimateExpiry.put(player.getUniqueId(), System.currentTimeMillis() + Math.round(base * 1000.0));
     }
 
+    public void reduce(Player player, double seconds) {
+        ultimateExpiry.computeIfPresent(player.getUniqueId(), (id, expiry) -> expiry - Math.round(seconds * 1000.0));
+    }
+
     public void cleanup() {
         long now = System.currentTimeMillis();
         ultimateExpiry.entrySet().removeIf(entry -> entry.getValue() <= now);

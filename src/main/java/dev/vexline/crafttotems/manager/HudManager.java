@@ -15,6 +15,7 @@ import java.util.UUID;
 public final class HudManager {
     private final CraftTotemsPlugin plugin;
     private final Map<UUID, BossBar> bars = new HashMap<>();
+    private final java.util.Set<UUID> cooling = new java.util.HashSet<>();
 
     public HudManager(CraftTotemsPlugin plugin) {
         this.plugin = plugin;
@@ -22,38 +23,64 @@ public final class HudManager {
 
     public void tick() {
         boolean bossBarMode = plugin.getConfig().getString("hud.mode", "BOSSBAR").equalsIgnoreCase("BOSSBAR");
+        boolean frost = plugin.bloodFrost().isActive();
         for (Player player : Bukkit.getOnlinePlayers()) {
             PlayerProfile profile = plugin.totems().profile(player);
-            if (profile == null || !profile.hasChosenTotem()) {
+            boolean chosen = profile != null && profile.hasChosenTotem();
+            boolean event = plugin.events().isActive();
+            if (!chosen && !frost && !event) {
                 remove(player);
                 continue;
             }
 
-            String type = profile.getType().name();
-            String glyph = plugin.getConfig().getString("totems." + type + ".glyph", profile.getType().getDefaultGlyph());
-            String shortName = plugin.getConfig().getString("totems." + type + ".short-name", profile.getType().getDefaultShortName());
-            long xpNext = plugin.totems().xpNext(profile);
-            String xpNextText = xpNext < 0L ? "MAX" : String.valueOf(xpNext);
-            String resonance = plugin.seasons().hasResonance(player, profile.getType()) ? "<green>АКТИВЕН</green>" : "<gray>—</gray>";
-            String cooldown = plugin.cooldowns().formatUltimateRemaining(player);
+            String raw = "";
+            float progress = 1.0f;
+            BossBar.Color color = BossBar.Color.PURPLE;
+            if (chosen) {
+                String type = profile.getType().name();
+                String glyph = plugin.getConfig().getString("totems." + type + ".glyph", profile.getType().getDefaultGlyph());
+                String shortName = plugin.getConfig().getString("totems." + type + ".short-name", profile.getType().getDefaultShortName());
+                long xpNext = plugin.totems().xpNext(profile);
+                long left = plugin.cooldowns().getRemainingMillis(player);
+                boolean equipped = plugin.totems().equipped(player) != null;
 
-            String raw = plugin.getConfig().getString("hud.format",
-                            "<glyph> <type> | XP <xp>/<xp_next>")
-                    .replace("<glyph>", glyph)
-                    .replace("<type>", shortName)
-                    .replace("<tier>", String.valueOf(profile.getTier()))
-                    .replace("<xp>", String.valueOf((long) profile.getXp()))
-                    .replace("<xp_next>", xpNextText)
-                    .replace("<resonance>", resonance)
-                    .replace("<cooldown>", cooldown);
+                String ult;
+                if (!equipped) ult = "<red>возьмите в левую руку";
+                else if (left > 0L) ult = "<gray>ульта " + (long) Math.ceil(left / 1000.0) + " с";
+                else ult = "<green><bold>ульта: " + dev.vexline.crafttotems.util.UltKey.of(plugin, player).label();
+
+                raw = glyph + " " + shortName + " <gray>" + profile.getTier() + " ур. "
+                        + (xpNext < 0L ? "MAX" : (long) profile.getXp() + "/" + xpNext)
+                        + (plugin.seasons().hasResonance(player, profile.getType()) ? " <yellow>★" : "")
+                        + " <dark_gray>| " + ult;
+                progress = progress(profile, xpNext);
+                color = barColor(type);
+
+                if (left > 0L) {
+                    cooling.add(player.getUniqueId());
+                } else if (cooling.remove(player.getUniqueId()) && equipped) {
+                    player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 1.2f);
+                    plugin.messages().send(player, "ult-ready");
+                }
+            }
+            if (frost) {
+                raw += (raw.isEmpty() ? "" : "<reset> <dark_gray>| ") + "<light_purple>❄ Стужа " + plugin.bloodFrost().timer();
+                color = BossBar.Color.PURPLE;
+            }
+            if (event) {
+                raw += (raw.isEmpty() ? "" : "<reset> <dark_gray>| ") + plugin.events().status(player);
+            }
             Component title = Text.parse(raw);
 
             if (bossBarMode) {
-                BossBar bar = bars.computeIfAbsent(player.getUniqueId(), ignored ->
-                        BossBar.bossBar(title, 1.0f, barColor(type), BossBar.Overlay.PROGRESS));
+                BossBar bar = bars.get(player.getUniqueId());
+                if (bar == null) {
+                    bar = BossBar.bossBar(title, progress, color, BossBar.Overlay.PROGRESS);
+                    bars.put(player.getUniqueId(), bar);
+                }
                 bar.name(title);
-                bar.color(barColor(type));
-                bar.progress(progress(profile, xpNext));
+                bar.color(color);
+                bar.progress(progress);
                 player.showBossBar(bar);
             } else {
                 remove(player);

@@ -41,6 +41,10 @@ public final class TotemCommand implements CommandExecutor, TabCompleter {
 
         String sub = args[0].toLowerCase(Locale.ROOT);
         switch (sub) {
+            case "ult" -> {
+                if (sender instanceof Player player) plugin.ultimates().tryCast(player);
+                else plugin.messages().send(sender, "player-only");
+            }
             case "givebook" -> {
                 if (!admin(sender)) return true;
                 Player target = onlineTarget(sender, args.length > 1 ? args[1] : null);
@@ -103,6 +107,26 @@ public final class TotemCommand implements CommandExecutor, TabCompleter {
                     plugin.messages().send(sender, "unknown-argument");
                 }
             }
+            case "event" -> {
+                if (!admin(sender)) return true;
+                String action = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "";
+                if (action.equals("start") && !plugin.events().isActive()) {
+                    double minutes = plugin.getConfig().getDouble("events.duration-minutes", 20.0);
+                    if (args.length > 2) {
+                        try {
+                            minutes = Math.max(0.5, Double.parseDouble(args[2]));
+                        } catch (NumberFormatException exception) {
+                            plugin.messages().send(sender, "unknown-argument");
+                            return true;
+                        }
+                    }
+                    plugin.events().start(minutes);
+                } else if (action.equals("stop") && plugin.events().isActive()) {
+                    plugin.events().finish();
+                } else {
+                    plugin.messages().send(sender, "unknown-argument");
+                }
+            }
             case "reload" -> {
                 if (!admin(sender)) return true;
                 plugin.reloadPluginConfig();
@@ -140,13 +164,13 @@ public final class TotemCommand implements CommandExecutor, TabCompleter {
                                                @NotNull String label, @NotNull String[] args) {
         List<String> options = new ArrayList<>();
         if (args.length == 1) {
-            options.addAll(List.of("bloodfrost", "give", "givebook", "reload", "shard"));
+            options.addAll(List.of("ult", "event", "bloodfrost", "give", "givebook", "reload", "shard"));
             return filter(options, args[0]);
         }
         if (args.length == 2 && sender.hasPermission("crafttotems.admin")) {
             switch (args[0].toLowerCase(Locale.ROOT)) {
                 case "give", "givebook", "shard" -> Bukkit.getOnlinePlayers().forEach(p -> options.add(p.getName()));
-                case "bloodfrost" -> options.addAll(List.of("start", "stop"));
+                case "bloodfrost", "event" -> options.addAll(List.of("start", "stop"));
                 default -> {
                 }
             }

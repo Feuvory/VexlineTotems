@@ -128,6 +128,7 @@ public final class TotemManager {
             amount *= plugin.getConfig().getDouble("resonance.xp-multiplier", 1.5);
         }
         profile.setXp(profile.getXp() + amount);
+        plugin.events().addScore(player, amount);
         profiles.save(profile);
     }
 
@@ -163,7 +164,7 @@ public final class TotemManager {
         }
         if (!Inventories.hasAll(player.getInventory(), required)) {
             String missing = Inventories.formatRequirements(required, player.getInventory());
-            plugin.messages().send(player, "evolve-missing-items", Placeholder.unparsed("items", missing));
+            plugin.messages().send(player, "evolve-missing-items", Placeholder.parsed("items", missing));
             return;
         }
         if (shardsHave < shardsNeeded) {
@@ -191,7 +192,7 @@ public final class TotemManager {
         Map<Material, Integer> cost = Inventories.materialMap(plugin.getConfig().getConfigurationSection("recovery.cost"));
         if (!Inventories.hasAll(player.getInventory(), cost)) {
             plugin.messages().send(player, "recover-missing-cost",
-                    Placeholder.unparsed("items", Inventories.formatRequirements(cost, player.getInventory())));
+                    Placeholder.parsed("items", Inventories.formatRequirements(cost, player.getInventory())));
             return;
         }
         cost.forEach((material, amount) -> Inventories.removeMaterial(player.getInventory(), material, amount));

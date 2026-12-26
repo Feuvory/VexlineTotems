@@ -10,6 +10,22 @@ gui:
   select-title: "<dark_green>Выберите Тотем Ремесла"
   progress-title: "<dark_aqua>Тотемы Ремесла"
   close: "<red>Закрыть"
+  confirm: "<yellow>Нажмите ещё раз, чтобы подтвердить выбор"
+  ult-title: "<gold>Ваша ульта"
+  ult-activate: "<yellow>Тотем в левой руке, активация: <white><key>"
+  cosmetic-title: "<light_purple>Косметика тотема"
+  cosmetic-lore: "<yellow>Нажмите, чтобы сменить. Новые эффекты открываются с уровнем"
+  key-title: "<gold>Клавиша ульты"
+  key-current: "<gray>Сейчас: <white><key>"
+  key-change: "<yellow>Нажмите, чтобы сменить"
+  ult-harvest:
+    - "<gray>Гнев Лозы: замедляет и травит врагов рядом, лечит вас"
+  ult-forge:
+    - "<gray>Удар Молота: подбрасывает и поджигает врагов рядом"
+  ult-cauldron:
+    - "<gray>Перегрузка: сила, скорость и защита вам и союзникам"
+  ult-wind:
+    - "<gray>Рывок Бури: рывок вперёд и усиленный следующий удар"
   choose-lore: "<yellow>Нажмите, чтобы выбрать"
   peak-season: "<gray>Пик сезона: <white><season>"
   evolve: "<gold>Эволюция"
@@ -60,6 +76,8 @@ essence-lore:
 
 essence-used: "<green>Эссенция поглощена: +<xp> XP тотему."
 
+how-to-ult-key: "<yellow>Ульта: тотем в левой руке, <white><key><yellow>. Сменить клавишу можно в /totem"
+ult-ready: "<green>Ульта готова!"
 ult-cooldown: "<red>Ультимейт перезаряжается: <seconds> сек."
 ult-pvp-disabled: "<red>Ультимейт недоступен: в этом регионе запрещено PvP."
 ult-harvest: "<green>Гнев Лозы поражает врагов!"
@@ -78,3 +96,8 @@ bloodfrost:
   already-active: "<yellow>Кровавая Стужа уже активна."
 
 reload-success: "<green>Конфигурация и сообщения CraftTotems перезагружены."
+
+event:
+  start: "<gold>Началось событие «<name>»! Зарабатывайте опыт тотема, трое лучших получат награду."
+  end: "<yellow>Событие «<name>» завершено."
+  winner: "<gold><place> место: <white><player> <gray>(<score> очков)"

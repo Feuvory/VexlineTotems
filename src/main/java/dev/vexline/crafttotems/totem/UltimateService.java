@@ -73,6 +73,7 @@ public final class UltimateService {
             case WIND -> castWind(player, powerMultiplier, resonant);
         }
         plugin.cooldowns().setUltimateCooldown(player, type, resonant);
+        dev.vexline.crafttotems.util.Cosmetic.burst(plugin, player);
         plugin.messages().send(player, switch (type) {
             case HARVEST -> "ult-harvest";
             case FORGE -> "ult-forge";

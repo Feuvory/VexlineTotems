@@ -32,6 +32,7 @@ public final class CraftTotemsPlugin extends JavaPlugin {
     private PlaceholderHook placeholderHook;
     private BloodFrostManager bloodFrostManager;
     private HudManager hudManager;
+    private EventManager eventManager;
     private TotemMenu totemMenu;
     private AntiAbuseTracker antiAbuseTracker;
 
@@ -54,6 +55,7 @@ public final class CraftTotemsPlugin extends JavaPlugin {
         this.ultimateService = new UltimateService(this);
         this.worldGuardHook = new WorldGuardHook(this);
         this.hudManager = new HudManager(this);
+        this.eventManager = new EventManager(this);
         this.bloodFrostManager = new BloodFrostManager(this, database, itemFactory);
         bloodFrostManager.loadStateAsync();
         this.totemMenu = new TotemMenu(this);
@@ -88,6 +90,9 @@ public final class CraftTotemsPlugin extends JavaPlugin {
             passiveService.tick();
             protectionListener.auditOffhands();
         }, 20L, 20L);
+        Bukkit.getScheduler().runTaskTimer(this, eventManager::tick, 20L, 20L);
+        Bukkit.getScheduler().runTaskTimer(this, () -> Bukkit.getOnlinePlayers()
+                .forEach(player -> dev.vexline.crafttotems.util.Cosmetic.aura(this, player)), 4L, 4L);
         long hudInterval = Math.max(5L, getConfig().getLong("hud.update-interval-ticks", 10L));
         Bukkit.getScheduler().runTaskTimer(this, hudManager::tick, hudInterval, hudInterval);
         Bukkit.getScheduler().runTaskTimer(this, profileManager::saveAll, 100L, 100L);
@@ -139,6 +144,7 @@ public final class CraftTotemsPlugin extends JavaPlugin {
     public WorldGuardHook worldGuard() { return worldGuardHook; }
     public PlaceholderHook placeholders() { return placeholderHook; }
     public BloodFrostManager bloodFrost() { return bloodFrostManager; }
+    public EventManager events() { return eventManager; }
     public HudManager hud() { return hudManager; }
     public TotemMenu menu() { return totemMenu; }
     public AntiAbuseTracker antiAbuse() { return antiAbuseTracker; }

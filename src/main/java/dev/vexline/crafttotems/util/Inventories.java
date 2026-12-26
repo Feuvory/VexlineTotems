@@ -58,7 +58,7 @@ public final class Inventories {
             int have = countMaterial(inventory, entry.getKey());
             if (have < entry.getValue()) {
                 if (!builder.isEmpty()) builder.append(", ");
-                builder.append(entry.getKey().name()).append(" ").append(have).append("/").append(entry.getValue());
+                builder.append(name(entry.getKey())).append(" ").append(have).append("/").append(entry.getValue());
             }
         }
         return builder.toString();
@@ -71,11 +71,16 @@ public final class Inventories {
         return true;
     }
 
+    // Клиент сам переводит название на свой язык. Выводить только через MiniMessage (не unparsed).
+    private static String name(Material material) {
+        return "<lang:" + material.translationKey() + ">";
+    }
+
     public static String formatCost(Map<Material, Integer> cost) {
         StringBuilder builder = new StringBuilder();
         for (Map.Entry<Material, Integer> entry : cost.entrySet()) {
             if (!builder.isEmpty()) builder.append(", ");
-            builder.append(entry.getKey().name()).append(" × ").append(entry.getValue());
+            builder.append(name(entry.getKey())).append(" ×").append(entry.getValue());
         }
         return builder.toString();
     }

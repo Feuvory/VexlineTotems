@@ -5,6 +5,7 @@ import dev.vexline.crafttotems.database.PlayerProfile;
 import dev.vexline.crafttotems.totem.TotemType;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
+import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -12,14 +13,25 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityResurrectEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.event.player.PlayerToggleSneakEvent;
+import dev.vexline.crafttotems.util.UltKey;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 public final class CombatAndUltListener implements Listener {
     private final CraftTotemsPlugin plugin;
+
+    private final Map<UUID, Long> lastSneak = new HashMap<>();
+    private final Map<UUID, Long> lastClick = new HashMap<>();
 
     public CombatAndUltListener(CraftTotemsPlugin plugin) {
         this.plugin = plugin;
@@ -42,7 +54,7 @@ public final class CombatAndUltListener implements Listener {
             return;
         }
 
-        if (player.isSneaking() && plugin.totems().isActiveItem(player, plugin.totems().profile(player), offhand)) {
+        if (player.isSneaking() && UltKey.of(plugin, player) == UltKey.SHIFT_F && plugin.totems().isActiveItem(player, plugin.totems().profile(player), mainhand)) {
             event.setCancelled(true);
             plugin.ultimates().tryCast(player);
         }
@@ -62,6 +74,38 @@ public final class CombatAndUltListener implements Listener {
         if (plugin.totems().isEquippedType(player, TotemType.WIND)) {
             event.setDamage(event.getDamage() * plugin.getConfig().getDouble("passives.wind.fall-damage-multiplier", 0.5));
         }
+    }
+
+    @EventHandler
+    public void onSneak(PlayerToggleSneakEvent event) {
+        Player player = event.getPlayer();
+        if (!event.isSneaking() || player.isFlying() || UltKey.of(plugin, player) != UltKey.DOUBLE_SNEAK
+                || plugin.totems().equipped(player) == null) return;
+        long now = System.currentTimeMillis();
+        Long previous = lastSneak.put(player.getUniqueId(), now);
+        if (previous != null && now - previous <= 400L) {
+            lastSneak.remove(player.getUniqueId());
+            plugin.ultimates().tryCast(player);
+        }
+    }
+
+    // Событие приходит для обеих рук, поэтому повторы в течение 250 мс пропускаются.
+    @EventHandler(ignoreCancelled = false)
+    public void onUltClick(PlayerInteractEvent event) {
+        if (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        Player player = event.getPlayer();
+        if (!player.isSneaking() || UltKey.of(plugin, player) != UltKey.SHIFT_RIGHT_CLICK
+                || plugin.totems().equipped(player) == null) return;
+        // Только пустая рука или оружие/инструмент: стройка и еда не должны тратить ульту.
+        Material held = player.getInventory().getItemInMainHand().getType();
+        String name = held.name();
+        if (!held.isAir() && !name.endsWith("_SWORD") && !name.endsWith("_AXE")
+                && !name.endsWith("_PICKAXE") && held != Material.MACE) return;
+        long now = System.currentTimeMillis();
+        Long previous = lastClick.get(player.getUniqueId());
+        if (previous != null && now - previous < 250L) return;
+        lastClick.put(player.getUniqueId(), now);
+        plugin.ultimates().tryCast(player);
     }
 
     @EventHandler(ignoreCancelled = false)
@@ -94,6 +138,21 @@ public final class CombatAndUltListener implements Listener {
             plugin.profileManager().save(profile);
             plugin.messages().send(player, "essence-used", Placeholder.unparsed("xp", String.valueOf(xp)));
         }
+    }
+
+    // Ремесленный тотем не должен срабатывать (и сгорать) как обычный тотем бессмертия.
+    @EventHandler(ignoreCancelled = true)
+    public void onResurrect(EntityResurrectEvent event) {
+        if (!(event.getEntity() instanceof Player player) || event.getHand() == null) return;
+        if (plugin.items().isTotem(player.getInventory().getItem(event.getHand()))) event.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onKillRefund(EntityDeathEvent event) {
+        Player killer = event.getEntity().getKiller();
+        if (killer == null || killer.equals(event.getEntity()) || plugin.totems().equipped(killer) == null) return;
+        if (!(event.getEntity() instanceof Monster) && !(event.getEntity() instanceof Player)) return;
+        plugin.cooldowns().reduce(killer, plugin.getConfig().getDouble("ultimates.kill-refund-seconds", 3.0));
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

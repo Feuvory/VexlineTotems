@@ -106,6 +106,8 @@ passives:
     heat-debuffs: [hunger, slowness]
 
 ultimates:
+  activation: SHIFT_RIGHT_CLICK # по умолчанию: SHIFT_RIGHT_CLICK, DOUBLE_SNEAK или SHIFT_F
+  kill-refund-seconds: 3 # убийство монстра или игрока сокращает перезарядку
   cooldown-seconds:
     HARVEST: 35
     FORGE: 30
@@ -192,3 +194,17 @@ bloodfrost:
 pvp:
   xp-loss-percent: 30.0
   essence-xp: 150
+
+events:
+  auto-interval-minutes: 180 # 0 = только вручную: /totem event start
+  duration-minutes: 20
+  min-players: 2
+  names:
+    SPRING: "Весенний пир"
+    SUMMER: "Летний турнир ветра"
+    AUTUMN: "Праздник урожая"
+    WINTER: "Зимняя ковка"
+  rewards:
+    "1": { DIAMOND: 8, GOLDEN_APPLE: 4 }
+    "2": { DIAMOND: 4, GOLDEN_APPLE: 2 }
+    "3": { DIAMOND: 2 }

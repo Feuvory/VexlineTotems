@@ -3,7 +3,6 @@ package dev.vexline.crafttotems.manager;
 import dev.vexline.crafttotems.CraftTotemsPlugin;
 import dev.vexline.crafttotems.database.Database;
 import dev.vexline.crafttotems.totem.TotemItemFactory;
-import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -29,7 +28,6 @@ public final class BloodFrostManager {
     private volatile long endsAt;
     private long startedAt;
     private long totalDurationMs;
-    private BossBar bossBar;
     private BukkitTask task;
     private volatile boolean autoTriggerPending;
     private volatile String tokenSeason;
@@ -97,11 +95,6 @@ public final class BloodFrostManager {
 
         database.setMeta(META_ACTIVE, "true");
         database.setMeta(META_ENDS_AT, String.valueOf(endsAt));
-        ensureBossBar();
-
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            player.showBossBar(bossBar);
-        }
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::tickBossBar, 0L, 20L);
         if (announce) plugin.messages().broadcast("bloodfrost.start");
     }
@@ -111,11 +104,6 @@ public final class BloodFrostManager {
         active = false;
         endsAt = 0L;
         cancelTask();
-        if (bossBar != null) {
-            for (Player player : Bukkit.getOnlinePlayers()) {
-                player.hideBossBar(bossBar);
-            }
-        }
         database.setMeta(META_ACTIVE, "false");
         database.setMeta(META_ENDS_AT, "0");
         if (announce && wasActive) plugin.messages().broadcast("bloodfrost.stop");
@@ -123,11 +111,12 @@ public final class BloodFrostManager {
 
     public void shutdown() {
         cancelTask();
-        if (bossBar != null) {
-            for (Player player : Bukkit.getOnlinePlayers()) {
-                player.hideBossBar(bossBar);
-            }
-        }
+    }
+
+    /** Оставшееся время "мм:сс"; отдельной полоски нет, его показывает HudManager. */
+    public String timer() {
+        long left = Math.max(0L, (endsAt - System.currentTimeMillis()) / 1000L);
+        return String.format(java.util.Locale.ROOT, "%02d:%02d", left / 60L, left % 60L);
     }
 
     public void handlePlayerKill(Player victim, Player killer) {
@@ -194,38 +183,7 @@ public final class BloodFrostManager {
     }
 
     private void tickBossBar() {
-        long now = System.currentTimeMillis();
-        if (!active || now >= endsAt) {
-            stop(true);
-            return;
-        }
-        ensureBossBar();
-        long remainingSeconds = Math.max(1L, (endsAt - now) / 1000L);
-        long minutes = remainingSeconds / 60L;
-        long seconds = remainingSeconds % 60L;
-        String timer = String.format(java.util.Locale.ROOT, "%02d:%02d", minutes, seconds);
-        bossBar.name(dev.vexline.crafttotems.util.Text.parse(
-                "<dark_purple><bold>Кровавая Стужа <gray>· <white>" + timer));
-        float progress = (float) ((double) (endsAt - now) / Math.max(1L, totalDurationMs));
-        bossBar.progress(Math.max(0.0f, Math.min(1.0f, progress)));
-
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            player.showBossBar(bossBar);
-        }
-    }
-
-    private void ensureBossBar() {
-        if (bossBar == null) {
-            BossBar.Color color = BossBar.Color.PURPLE;
-            try {
-                color = BossBar.Color.valueOf(plugin.getConfig().getString("bloodfrost.bossbar-color", "PURPLE")
-                        .toUpperCase(java.util.Locale.ROOT));
-            } catch (IllegalArgumentException ignored) {
-            }
-            bossBar = BossBar.bossBar(
-                    dev.vexline.crafttotems.util.Text.parse("<dark_purple>Кровавая Стужа"),
-                    1.0f, color, BossBar.Overlay.PROGRESS);
-        }
+        if (!active || System.currentTimeMillis() >= endsAt) stop(true);
     }
 
     private void cancelTask() {

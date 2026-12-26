@@ -3,8 +3,10 @@ package dev.vexline.crafttotems.gui;
 import dev.vexline.crafttotems.CraftTotemsPlugin;
 import dev.vexline.crafttotems.database.PlayerProfile;
 import dev.vexline.crafttotems.totem.TotemType;
+import dev.vexline.crafttotems.util.Cosmetic;
 import dev.vexline.crafttotems.util.Inventories;
 import dev.vexline.crafttotems.util.Text;
+import dev.vexline.crafttotems.util.UltKey;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
@@ -50,13 +52,25 @@ public final class TotemMenu {
 
         if (selection) {
             for (Map.Entry<Integer, TotemType> entry : SELECTION_SLOTS.entrySet()) {
-                inventory.setItem(entry.getKey(), selectionIcon(entry.getValue()));
+                inventory.setItem(entry.getKey(), selectionIcon(player, entry.getValue()));
             }
         } else {
             inventory.setItem(4, progressIcon(profile));
+            inventory.setItem(13, simpleItem(Material.BLAZE_POWDER,
+                    plugin.messages().component("gui.ult-title"), ultLore(player, profile.getType())));
             inventory.setItem(11, evolutionIcon(player, profile));
             inventory.setItem(15, recoveryIcon());
             inventory.setItem(31, rebirthInfoIcon(profile));
+        }
+        inventory.setItem(29, simpleItem(Material.LEVER, plugin.messages().component("gui.key-title"), List.of(
+                plugin.messages().component("gui.key-current",
+                        Placeholder.unparsed("key", UltKey.of(plugin, player).label())),
+                plugin.messages().component("gui.key-change"))));
+        if (!selection) {
+            inventory.setItem(33, simpleItem(Material.FIREWORK_STAR, plugin.messages().component("gui.cosmetic-title"), List.of(
+                    plugin.messages().component("gui.key-current",
+                            Placeholder.unparsed("key", Cosmetic.of(plugin, player).label())),
+                    plugin.messages().component("gui.cosmetic-lore"))));
         }
         inventory.setItem(22, simpleItem(Material.BARRIER, plugin.messages().component("gui.close"), List.of()));
         player.openInventory(inventory);
@@ -69,11 +83,29 @@ public final class TotemMenu {
         }
         PlayerProfile profile = plugin.totems().profile(player);
         if (profile == null) return;
+        if (slot == 33 && profile.hasChosenTotem()) {
+            Cosmetic.cycle(plugin, player);
+            open(player);
+            return;
+        }
+        if (slot == 29) {
+            UltKey.cycle(plugin, player);
+            open(player);
+            return;
+        }
 
         if (!profile.hasChosenTotem()) {
             TotemType selected = SELECTION_SLOTS.get(slot);
-            if (selected != null) {
+            if (selected != null && player.getOpenInventory().getTopInventory().getHolder() instanceof TotemMenuHolder holder) {
+                if (holder.pending() != selected) {
+                    holder.setPending(selected);
+                    player.sendActionBar(plugin.messages().component("gui.confirm"));
+                    player.playSound(player.getLocation(), org.bukkit.Sound.UI_BUTTON_CLICK, 1.0f, 1.0f);
+                    return;
+                }
                 plugin.totems().selectTotem(player, selected);
+                plugin.messages().send(player, "how-to-ult-key",
+                        Placeholder.unparsed("key", UltKey.of(plugin, player).label()));
                 open(player);
             }
             return;
@@ -94,16 +126,27 @@ public final class TotemMenu {
         }
     }
 
-    private ItemStack selectionIcon(TotemType type) {
+    private ItemStack selectionIcon(Player player, TotemType type) {
         ItemStack item = plugin.items().previewTotem(type);
         ItemMeta meta = item.getItemMeta();
         List<Component> lore = meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());
         lore.add(Component.empty());
         lore.add(plugin.messages().component("gui.peak-season", Placeholder.unparsed("season", type.getPeakSeason().getDisplayName())));
+        lore.addAll(ultLore(player, type));
         lore.add(plugin.messages().component("gui.choose-lore"));
         meta.lore(lore);
         item.setItemMeta(meta);
         return item;
+    }
+
+    private List<Component> ultLore(Player player, TotemType type) {
+        List<Component> lore = new ArrayList<>();
+        for (String line : plugin.messages().list("gui.ult-" + type.name().toLowerCase(java.util.Locale.ROOT))) {
+            lore.add(Text.parse(line));
+        }
+        lore.add(plugin.messages().component("gui.ult-activate",
+                Placeholder.unparsed("key", UltKey.of(plugin, player).label())));
+        return lore;
     }
 
     private ItemStack progressIcon(PlayerProfile profile) {
