@@ -1,0 +1,80 @@
+prefix: "<dark_gray>[<green>CraftTotems<dark_gray>] </dark_gray>"
+
+no-permission: "<red>Недостаточно прав."
+player-only: "<red>Эта команда доступна только игроку."
+profile-loading: "<yellow>Профиль тотема загружается, повторите команду через секунду."
+unknown-player: "<red>Игрок <name> не найден или офлайн."
+unknown-argument: "<red>Неизвестный аргумент. Используйте /totem."
+
+gui:
+  select-title: "<dark_green>Выберите Тотем Ремесла"
+  progress-title: "<dark_aqua>Тотемы Ремесла"
+  close: "<red>Закрыть"
+  choose-lore: "<yellow>Нажмите, чтобы выбрать"
+  peak-season: "<gray>Пик сезона: <white><season>"
+  evolve: "<gold>Эволюция"
+  evolve-ready: "<green>Требования выполнены — нажмите!"
+  evolve-max: "<light_purple>Максимальный тир достигнут"
+  recover: "<aqua>Восстановить тотем"
+  recover-lore: "<gray>Создаст новый активный предмет и отменит старый."
+  rebirth-info: "<light_purple>Книга Перерождения"
+  xp-line: "<gray>Опыт: <white><xp> / <xp_next>"
+  tier-line: "<gray>Тир: <gold><tier>"
+
+already-has-totem: "<yellow>У вас уже есть активный тотем. Перерождение доступно через Книгу Перерождения."
+totem-selected: "<green>Вы выбрали <name><green>! Тотем выдается в левую руку (работает из OFF_HAND)."
+no-active-totem: "<red>У вас пока нет активного тотема. Откройте /totem."
+equip-offhand: "<yellow>Возьмите активный Тотем Ремесла в левую руку (OFF_HAND)."
+foreign-totem: "<red>Это чужой или устаревший тотем! Использовать и носить его в левой руке нельзя."
+obsolete-totem-cleaned: "<yellow>Чужой/старый тотем убран из левой руки."
+
+evolve-success: "<green>Тотем эволюционировал до <gold><tier><green> тира!"
+evolve-max: "<light_purple>Ваш тотем уже максимального 4-го тира."
+evolve-missing-xp: "<red>Недостаточно опыта: нужно <need>, доступно <have>."
+evolve-missing-items: "<red>Не хватает ресурсов для эволюции: <items>."
+evolve-missing-shards: "<red>Для Пробуждения нужно Осколков Души: <need> (у вас <have>)."
+
+recover-success: "<green>Тотем восстановлен. Старые копии предмета больше не активны."
+recover-missing-cost: "<red>Для восстановления не хватает: <items>."
+
+rebirth-used: "<light_purple>Тотем перерожден до 1 тира. Выберите новый путь!"
+rebirth-cooldown: "<red>Книга Перерождения будет доступна через <time>."
+rebirth-requires-active: "<yellow>Сначала выберите тотем через /totem — перерождать нечего."
+book-given: "<green>Книга Перерождения выдана игроку <player>."
+give-success: "<green>Тотем <type> выдан игроку <player>."
+shard-given: "<green>Осколки Души (<amount>) выданы игроку <player>."
+
+rebirth-book-name: "<light_purple><bold>Книга Перерождения"
+rebirth-book-lore:
+  - "<gray>Используйте (ПКМ), чтобы сбросить тотем"
+  - "<gray>до 1 тира и выбрать новый архетип."
+  - "<gray>Кулдаун: 7 реальных дней."
+soul-shard-name: "<dark_purple><bold>Осколок Души"
+soul-shard-lore:
+  - "<gray>Выпадает в «Кровавую Стужу»."
+  - "<gray>Нужен для Пробуждения (3 -> 4 тир)."
+essence-name: "<green><bold>Эссенция Опыта"
+essence-lore:
+  - "<gray>Опыт тотема: <amount> XP"
+  - "<yellow>Нажмите ПКМ, чтобы поглотить (тотем в OFF_HAND)."
+
+essence-used: "<green>Эссенция поглощена: +<xp> XP тотему."
+
+ult-cooldown: "<red>Ультимейт перезаряжается: <seconds> сек."
+ult-pvp-disabled: "<red>Ультимейт недоступен: в этом регионе запрещено PvP."
+ult-harvest: "<green>Гнев Лозы поражает врагов!"
+ult-forge: "<gold>Удар Молота разносит врагов!"
+ult-cauldron: "<light_purple>Перегрузка усиливает вас и союзников!"
+ult-wind: "<aqua>Рывок Бури несет вас вперед!"
+
+death-xp-loss: "<red>Вы пали от руки игрока и потеряли <amount> XP текущего тира."
+kill-essence-given: "<green>Вы получили Эссенцию Опыта за победу над <player>."
+bloodfrost:
+  start: "<dark_purple><bold>Кровавая Стужа начинается! С игроков выпадают Осколки Души."
+  stop: "<yellow>Кровавая Стужа закончилась."
+  shard-dropped: "<light_purple>Из души <victim> выпал Осколок Души!"
+  shard-limit: "<gray>Эта душа уже даровала Осколок в текущем сезоне."
+  status-start: "<green>Кровавая Стужа запущена на <minutes> мин."
+  already-active: "<yellow>Кровавая Стужа уже активна."
+
+reload-success: "<green>Конфигурация и сообщения CraftTotems перезагружены."
