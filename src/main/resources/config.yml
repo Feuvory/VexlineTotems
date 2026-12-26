@@ -1,0 +1,194 @@
+# CraftTotems configuration (Paper / Purpur 1.21.4+, Java 21)
+
+hud:
+  # BOSSBAR does not overlap SeasonsPlus temperature in the action bar.
+  mode: BOSSBAR
+  update-interval-ticks: 10
+  format: "<glyph> <type> · <tier> тир | XP <xp>/<xp_next> | Резонанс: <resonance> | КД: <cooldown>"
+
+seasons:
+  fallback:
+    duration-seconds: 604800 # 7 real days per season when SeasonsPlus is unavailable
+    order: [SPRING, SUMMER, AUTUMN, WINTER]
+    anchor-epoch-ms: 0
+
+resonance:
+  xp-multiplier: 1.5
+  ult-power-multiplier: 1.25
+  cooldown-multiplier: 0.8
+
+totems:
+  HARVEST:
+    display-name: "<green>Тотем Жатвы"
+    short-name: "Жатва"
+    glyph: "✿"
+    bossbar-color: LIME
+    base-material: TOTEM_OF_UNDYING
+    custom-model-data: 1001
+    passive-lore:
+      - "<gray>+2 HP (I–II) / +4 HP (III–IV)"
+      - "<gray>Регенерация при сытости 18+"
+  FORGE:
+    display-name: "<gold>Тотем Горна"
+    short-name: "Горн"
+    glyph: "⚒"
+    bossbar-color: YELLOW
+    base-material: TOTEM_OF_UNDYING
+    custom-model-data: 1002
+    passive-lore:
+      - "<gray>+15% сопротивления отбрасыванию"
+      - "<gray>Защита от холода и обогрев союзников 3 м"
+  CAULDRON:
+    display-name: "<light_purple>Тотем Котла"
+    short-name: "Котёл"
+    glyph: "⚗"
+    bossbar-color: PURPLE
+    base-material: TOTEM_OF_UNDYING
+    custom-model-data: 1003
+    passive-lore:
+      - "<gray>+40% длительности позитивных эффектов"
+      - "<gray>+1 уровень эффекта (лимит в конфиге)"
+  WIND:
+    display-name: "<aqua>Тотем Ветра"
+    short-name: "Ветер"
+    glyph: "➶"
+    bossbar-color: BLUE
+    base-material: TOTEM_OF_UNDYING
+    custom-model-data: 1004
+    passive-lore:
+      - "<gray>+15% скорости, -50% урона от падения"
+      - "<gray>Защита от перегрева летом днём"
+
+xp:
+  harvest:
+    crop: 15.0
+    breed: 35.0
+    shear: 20.0
+  forge:
+    extract-per-item: 6.0
+    extract-max-items: 16
+    craft: 12.0
+    repair: 35.0
+  cauldron:
+    consume: 18.0
+    cake: 12.0
+    craft: 20.0
+    brew: 30.0
+  wind:
+    biome: 120.0
+    trade: 12.0
+    fish: 15.0
+    elytra-interval-seconds: 5
+    elytra: 10.0
+
+anti-abuse:
+  bone-meal-window-seconds: 60
+  bone-meal-area-radius: 2
+  min-harvest-repeat-millis: 3000
+  max-harvest-events-per-minute: 80
+  action-cooldown-millis: 400
+
+passives:
+  harvest:
+    health-tier-1-2: 2.0
+    health-tier-3-4: 4.0
+    min-food-level: 18
+  forge:
+    knockback-resistance: 0.15
+    ally-radius: 3.0
+    cold-debuffs: [slowness, mining_fatigue]
+  cauldron:
+    duration-multiplier: 1.4
+    max-amplifier: 4 # amplifier 4 = effect level V
+  wind:
+    speed-scalar: 0.15
+    fall-damage-multiplier: 0.5
+    heat-debuffs: [hunger, slowness]
+
+ultimates:
+  cooldown-seconds:
+    HARVEST: 35
+    FORGE: 30
+    CAULDRON: 45
+    WIND: 25
+  harvest:
+    radius: 5.0
+    slowness-amplifier: 3
+    poison-amplifier: 1
+    duration-seconds: 3
+    heal-per-enemy: 3.0
+  forge:
+    radius: 4.0
+    damage: 4.0
+    knockup-y: 0.6
+    fire-seconds: 4
+    shield-cooldown-ticks: 100
+  cauldron:
+    radius: 4.0
+    duration-seconds: 8
+    include-nearby-players: true
+    hunger-seconds: 5
+  wind:
+    dash-distance: 8.0
+    blind-radius: 2.2
+    blindness-seconds: 2
+    buff-seconds: 4
+    damage-multiplier: 1.35
+
+evolution:
+  tier-2:
+    xp: 1000
+    soul-shards: 0
+    items:
+      HARVEST: { HAY_BLOCK: 16, PUMPKIN: 32, APPLE: 16 }
+      FORGE: { IRON_BLOCK: 8, COAL_BLOCK: 16, COPPER_BLOCK: 16 }
+      CAULDRON: { GOLDEN_CARROT: 32, SUGAR: 32, GLASS_BOTTLE: 16 }
+      WIND: { FEATHER: 32, PHANTOM_MEMBRANE: 8, STRING: 32 }
+  tier-3:
+    xp: 2500
+    soul-shards: 0
+    items:
+      HARVEST: { GOLDEN_APPLE: 8, EMERALD: 32, HAY_BLOCK: 32 }
+      FORGE: { DIAMOND: 16, OBSIDIAN: 16, LAVA_BUCKET: 4 }
+      CAULDRON: { GOLDEN_CARROT: 64, BLAZE_POWDER: 16, GHAST_TEAR: 4 }
+      WIND: { ELYTRA: 1, FEATHER: 64, AMETHYST_SHARD: 32 }
+  tier-4:
+    xp: 5000
+    soul-shards: 3
+    items:
+      HARVEST: { ENCHANTED_GOLDEN_APPLE: 1, HAY_BLOCK: 64 }
+      FORGE: { NETHERITE_INGOT: 1, MAGMA_CREAM: 32 }
+      CAULDRON: { NETHER_STAR: 1, GOLDEN_CARROT: 64 }
+      WIND: { DRAGON_BREATH: 4, FEATHER: 64 }
+
+recovery:
+  cost:
+    DIAMOND: 16
+    NETHERITE_SCRAP: 2
+
+rebirth:
+  cooldown-days: 7
+  recipe-enabled: true
+  recipe-ingredients: [BOOK, NETHER_STAR, ECHO_SHARD, AMETHYST_SHARD]
+
+special-items:
+  rebirth-book:
+    base-material: ENCHANTED_BOOK
+    custom-model-data: 2001
+  soul-shard:
+    base-material: AMETHYST_SHARD
+    custom-model-data: 2002
+  experience-essence:
+    base-material: EMERALD
+    custom-model-data: 2003
+
+bloodfrost:
+  duration-minutes: 60
+  bossbar-color: PURPLE
+  auto-start:
+    enabled: true
+    duration-minutes: 45
+
+pvp:
+  xp-loss-percent: 30.0
+  essence-xp: 150
